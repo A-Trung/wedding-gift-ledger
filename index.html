@@ -3,530 +3,406 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<meta name="description" content="婚礼收礼金记录簿：可搜索、排序、在线增删改、还礼状态管理、导出 CSV 与自包含 HTML。">
-<title>礼金簿 · 婚礼收礼记录</title>
+<meta name="description" content="按人管理的礼金往来账户：收礼、还礼、待还与净差额，支持搜索、在线编辑、备份与恢复。">
+<title>礼金簿 · 人情往来账户</title>
 <style>
 :root{
-  --paper:#f6f1e8; --card:#fffdf8; --ink:#2a2521; --sub:#7d7267;
-  --line:#e7ddcf; --line-soft:#f0e8db; --red:#a8342f; --red-soft:#f7ece7; --gold:#a8813f;
-  --green:#4a6b4f; --green-soft:#eaf1e8;
+  --paper:#f6f1e8;--card:#fffdf8;--ink:#2a2521;--sub:#7d7267;
+  --line:#e7ddcf;--soft:#f0e8db;--red:#a8342f;--red-soft:#f7ece7;
+  --gold:#a8813f;--green:#4a6b4f;--green-soft:#eaf1e8;
 }
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
-body{margin:0;background:var(--paper);color:var(--ink);
-  font-family:-apple-system,BlinkMacSystemFont,"PingFang SC","Hiragino Sans GB","Microsoft YaHei",sans-serif;
-  font-size:17px;line-height:1.7;-webkit-font-smoothing:antialiased}
-.wrap{max-width:960px;margin:0 auto;padding:0 20px 70px}
-
-.hero{padding:40px 0 24px;border-bottom:1px solid var(--line);
-  display:flex;align-items:flex-start;justify-content:space-between;gap:16px}
-.hero-l .eyebrow{font-size:13px;letter-spacing:.3em;color:var(--gold);margin-bottom:10px}
-.hero-l h1{margin:0;font-family:"Songti SC","Noto Serif CJK SC",serif;font-size:44px;font-weight:700;letter-spacing:.06em;line-height:1.15}
-.hero-l p{margin:10px 0 0;color:var(--sub);font-size:15px}
-.seal{flex:0 0 auto;width:60px;height:60px;border:2px solid var(--red);border-radius:8px;color:var(--red);
-  display:flex;align-items:center;justify-content:center;font-family:"Songti SC",serif;font-size:32px;font-weight:700;
-  transform:rotate(-6deg);margin-top:8px;background:rgba(168,52,47,.04)}
-
-.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;margin:24px 0 0}
-.stat{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:16px 16px 14px}
-.stat b{display:block;font-size:12px;color:var(--sub);letter-spacing:.12em;margin-bottom:6px;font-weight:500}
-.stat span{font-size:26px;font-weight:700;font-variant-numeric:tabular-nums;letter-spacing:-.5px}
+body{margin:0;background:var(--paper);color:var(--ink);font-family:-apple-system,BlinkMacSystemFont,"PingFang SC","Hiragino Sans GB","Microsoft YaHei",sans-serif;font-size:17px;line-height:1.7;-webkit-font-smoothing:antialiased}
+button,input,select,textarea{font:inherit}
+button{cursor:pointer}
+button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible{outline:3px solid rgba(168,52,47,.2);outline-offset:2px}
+.wrap{max-width:1020px;margin:0 auto;padding:0 20px 70px}
+.hero{padding:38px 0 24px;border-bottom:1px solid var(--line);display:flex;align-items:flex-start;justify-content:space-between;gap:16px}
+.eyebrow{font-size:13px;letter-spacing:.28em;color:var(--gold);margin-bottom:9px}
+.hero h1{margin:0;font-family:"Songti SC","Noto Serif CJK SC",serif;font-size:44px;letter-spacing:.06em;line-height:1.15}
+.hero p{margin:10px 0 0;color:var(--sub);font-size:15px}
+.seal{flex:0 0 auto;width:60px;height:60px;border:2px solid var(--red);border-radius:8px;color:var(--red);display:flex;align-items:center;justify-content:center;font-family:"Songti SC",serif;font-size:32px;font-weight:700;transform:rotate(-6deg);margin-top:8px;background:rgba(168,52,47,.04)}
+.savebar{margin-top:14px;display:flex;align-items:center;gap:9px;flex-wrap:wrap;color:var(--sub);font-size:13.5px}
+.dot{width:8px;height:8px;border-radius:50%;background:var(--green);flex:0 0 auto}
+.savebar b{color:var(--ink);font-weight:600}
+.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;margin:18px 0 0}
+.stat{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:16px}
+.stat>b{display:block;font-size:12px;color:var(--sub);letter-spacing:.1em;margin-bottom:6px;font-weight:500}
+.stat span{font-size:27px;font-weight:700;font-variant-numeric:tabular-nums;letter-spacing:-.5px}
 .stat span i{font-style:normal;font-size:14px;font-weight:500;color:var(--sub);margin-left:3px}
-.stat.hot span{color:var(--red)}
-
-.retStrip{margin-top:12px;background:var(--card);border:1px solid var(--line);border-radius:12px;
-  padding:12px 16px;font-size:14.5px;color:var(--sub);display:flex;gap:16px;flex-wrap:wrap}
-.retStrip b{color:var(--ink)}
-.retStrip .g{color:var(--green)}
-
-.tools{position:sticky;top:0;z-index:40;background:rgba(246,241,232,.96);backdrop-filter:blur(10px);
-  padding:16px 0 12px;margin-top:12px;border-bottom:1px solid var(--line)}
-.search{position:relative}
-.search input{width:100%;font-size:17px;font-family:inherit;color:var(--ink);padding:15px 46px 15px 18px;
-  border-radius:12px;border:1.5px solid var(--line);background:var(--card);outline:none;transition:.15s}
-.search input:focus{border-color:var(--red);box-shadow:0 0 0 3px rgba(168,52,47,.08)}
-.search input::placeholder{color:#b3a698}
-.search .clear{position:absolute;right:8px;top:50%;transform:translateY(-50%);border:none;background:transparent;
-  color:var(--sub);font-size:22px;width:34px;height:34px;cursor:pointer;border-radius:8px;line-height:1;display:none}
-.search .clear:hover{background:var(--red-soft);color:var(--red)}
+.stat.hot span{color:var(--red)}.stat.net span{color:var(--green)}
+.retStrip{margin-top:12px;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:12px 16px;font-size:14.5px;color:var(--sub);display:flex;gap:16px;flex-wrap:wrap}
+.retStrip b{color:var(--ink)}.retStrip .g{color:var(--green)}
+.tools{position:sticky;top:0;z-index:40;background:rgba(246,241,232,.97);backdrop-filter:blur(10px);padding:16px 0 12px;margin-top:12px;border-bottom:1px solid var(--line)}
+.search{position:relative}.search input{width:100%;font-size:17px;color:var(--ink);padding:15px 46px 15px 18px;border-radius:12px;border:1.5px solid var(--line);background:var(--card)}
+.search input::placeholder{color:#a99b8d}.search .clear{position:absolute;right:8px;top:50%;transform:translateY(-50%);border:none;background:transparent;color:var(--sub);font-size:24px;width:36px;height:36px;border-radius:8px;display:none}
 .toolbar{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-top:12px;flex-wrap:wrap}
-.seg{display:flex;gap:6px;flex-wrap:wrap}
-.seg button{font-family:inherit;font-size:14px;padding:8px 14px;border-radius:999px;cursor:pointer;
-  border:1px solid var(--line);background:transparent;color:var(--sub);transition:.15s}
-.seg button:hover{border-color:var(--red);color:var(--red)}
-.seg button.on{background:var(--red);border-color:var(--red);color:#fff}
-.count{font-size:14px;color:var(--sub);font-variant-numeric:tabular-nums}
-.count b{color:var(--red)}
+.seg{display:flex;gap:6px;flex-wrap:wrap}.seg button{font-size:14px;padding:8px 14px;border-radius:999px;border:1px solid var(--line);background:transparent;color:var(--sub);transition:background .15s,color .15s,border-color .15s}
+.seg button:hover{border-color:var(--red);color:var(--red)}.seg button.on{background:var(--red);border-color:var(--red);color:#fff}
+.count{font-size:14px;color:var(--sub);font-variant-numeric:tabular-nums}.count b{color:var(--red)}
 .toolbar2{display:flex;gap:8px;margin-top:12px;flex-wrap:wrap;align-items:center}
-
-.list{margin-top:6px}
-.row{display:flex;align-items:center;gap:14px;padding:16px 4px;border-bottom:1px solid var(--line-soft)}
-.row .idx{flex:0 0 30px;font-size:13px;color:#c0b3a2;font-variant-numeric:tabular-nums;text-align:right}
-.row .who{flex:1;min-width:0}
-.row .who .nm{font-size:20px;font-weight:600;word-break:break-all}
-.row .who .mt{font-size:13px;color:var(--sub);margin-top:2px}
-.row .amt{flex:0 0 auto;font-size:24px;font-weight:700;color:var(--red);font-variant-numeric:tabular-nums;white-space:nowrap}
-.row .amt i{font-style:normal;font-size:13px;font-weight:500;color:var(--sub);margin-left:2px}
-.row .ops{flex:0 0 auto;display:flex;gap:6px}
-.mini{font-family:inherit;font-size:13px;padding:6px 11px;border-radius:8px;cursor:pointer;
-  border:1px solid var(--line);background:var(--card);color:var(--sub)}
-.mini:hover{border-color:var(--red);color:var(--red)}
-.tagpill{display:inline-block;font-size:12px;padding:2px 9px;border-radius:999px;background:var(--red-soft);
-  color:var(--red);margin-left:8px;vertical-align:2px;font-weight:500}
-.tagpill.gold{background:#f6efdf;color:var(--gold)}
-.tagpill.done{background:var(--green-soft);color:var(--green)}
-.tagpill.pending{background:#f6efdf;color:var(--gold)}
-.rowsub{margin:-6px 0 0 44px;padding:0 0 12px;font-size:14px;color:var(--gold)}
-mark{background:#f6e3b8;color:inherit;border-radius:3px;padding:0 2px}
-.empty{padding:60px 0;text-align:center;color:var(--sub);font-size:16px;display:none}
-
-.panel{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:22px 22px 18px;margin-top:30px}
-.panel h2{margin:0 0 4px;font-size:19px;font-weight:700;font-family:"Songti SC",serif;letter-spacing:.04em}
-.panel .sub{font-size:13.5px;color:var(--sub);margin-bottom:16px}
-.bar-row{display:flex;align-items:center;gap:12px;margin-bottom:12px;font-size:14.5px}
-.bar-row .lb{flex:0 0 92px;color:var(--sub);font-variant-numeric:tabular-nums}
-.bar-track{flex:1;height:12px;background:var(--line-soft);border-radius:99px;overflow:hidden}
-.bar-track i{display:block;height:100%;border-radius:99px;background:linear-gradient(90deg,#c05a4a,#a8342f)}
-.bar-row .vl{flex:0 0 78px;text-align:right;font-variant-numeric:tabular-nums;color:var(--ink)}
-.notes{margin-top:16px;border-top:1px dashed var(--line);padding-top:14px;font-size:14.5px;color:var(--sub)}
-.notes b{color:var(--ink)}
-
-.btns{display:flex;gap:10px;margin-top:24px;flex-wrap:wrap}
-.btn{border:none;border-radius:12px;padding:13px 20px;font-size:15px;font-weight:600;cursor:pointer;font-family:inherit;transition:.16s}
-.btn-p{background:var(--red);color:#fff}
-.btn-p:hover{background:#8f2b27}
-.btn-g{background:var(--card);color:var(--ink);border:1px solid var(--line)}
-.btn-g:hover{border-color:var(--red);color:var(--red)}
-.foot{margin-top:30px;padding-top:18px;border-top:1px solid var(--line);font-size:13.5px;color:var(--sub);line-height:1.9}
-.foot code{background:#efe7d9;padding:2px 6px;border-radius:5px;font-size:12.5px}
-
-.mask{position:fixed;inset:0;background:rgba(42,37,33,.45);z-index:80;display:none;
-  align-items:flex-start;justify-content:center;padding:40px 16px;overflow-y:auto}
-.mask.on{display:flex}
-.modal{background:var(--card);border-radius:18px;max-width:520px;width:100%;padding:24px;
-  box-shadow:0 20px 60px rgba(42,37,33,.25)}
-.modal h3{margin:0 0 4px;font-size:21px;font-family:"Songti SC",serif}
-.modal .tip{font-size:13.5px;color:var(--sub);margin-bottom:18px}
-.f-row{margin-bottom:14px}
-.f-row label{display:block;font-size:14px;color:var(--sub);margin-bottom:6px}
-.f-row input,.f-row select,.f-row textarea{width:100%;font-family:inherit;font-size:16px;color:var(--ink);
-  padding:11px 13px;border-radius:10px;border:1.5px solid var(--line);background:#fff;outline:none}
-.f-row input:focus,.f-row select:focus,.f-row textarea:focus{border-color:var(--red)}
-.f-2{display:grid;grid-template-columns:1fr 1fr;gap:12px}
-.f-err{color:var(--red);font-size:14px;min-height:20px;margin-top:4px}
-.m-btns{display:flex;gap:10px;justify-content:flex-end;margin-top:20px}
-.toast{position:fixed;left:50%;bottom:34px;transform:translateX(-50%);background:#2a2521;color:#fff;
-  padding:12px 22px;border-radius:12px;font-size:15px;z-index:99;display:none;box-shadow:0 8px 24px rgba(0,0,0,.25)}
-
-@media(max-width:640px){
-  .wrap{padding:0 15px 60px}
-  .hero{padding:30px 0 20px}
-  .hero-l h1{font-size:34px}
-  .hero-l p{font-size:14px}
-  .seal{width:48px;height:48px;font-size:26px}
-  .stats{grid-template-columns:1fr 1fr;gap:10px}
-  .stat{padding:14px 14px 12px}
-  .stat span{font-size:23px}
-  .search input{padding:14px 44px 14px 16px}
-  .seg button{font-size:13.5px;padding:8px 12px}
-  .row{gap:9px;padding:15px 2px;flex-wrap:wrap}
-  .row .idx{flex:0 0 20px;font-size:12px}
-  .row .who .nm{font-size:19px}
-  .row .amt{font-size:22px}
-  .row .ops{width:100%;padding-left:30px}
-  .rowsub{margin-left:30px}
-  .panel{padding:18px 16px 14px}
-  .bar-row .lb{flex:0 0 80px;font-size:13.5px}
-  .bar-row .vl{flex:0 0 66px;font-size:13.5px}
-  .btn{flex:1 1 45%;text-align:center}
-  .f-2{grid-template-columns:1fr}
-  .modal{padding:20px}
+.btn{border:none;border-radius:12px;padding:12px 19px;font-size:15px;font-weight:600;font-family:inherit;transition:transform .12s,background .15s,border-color .15s}
+.btn:active{transform:scale(.98)}.btn-p{background:var(--red);color:#fff}.btn-p:hover{background:#8f2b27}
+.btn-g{background:var(--card);color:var(--ink);border:1px solid var(--line)}.btn-g:hover{border-color:var(--red);color:var(--red)}
+.btn-sm{padding:8px 14px;font-size:13.5px;border-radius:9px}
+.section-head{display:flex;align-items:end;justify-content:space-between;gap:12px;margin:25px 0 6px}
+.section-head h2{margin:0;font-family:"Songti SC",serif;font-size:23px;letter-spacing:.03em}.section-head p{margin:0;color:var(--sub);font-size:13.5px}
+.account{margin-top:12px;background:var(--card);border:1px solid var(--line);border-radius:16px;overflow:hidden}
+.account-top{display:flex;align-items:stretch}.account-toggle{flex:1;min-width:0;border:0;background:transparent;color:inherit;text-align:left;padding:17px 18px;display:grid;grid-template-columns:minmax(160px,1.25fr) repeat(3,minmax(100px,.75fr)) 28px;gap:12px;align-items:center}
+.account-toggle:hover{background:rgba(168,52,47,.025)}
+.pname{font-size:21px;font-weight:700;word-break:break-word}.pmeta{font-size:12.5px;color:var(--sub);margin-top:3px;word-break:break-word}
+.pill{display:inline-block;font-size:11.5px;padding:1px 7px;border-radius:999px;background:var(--red-soft);color:var(--red);margin-left:6px;vertical-align:2px;font-weight:500}
+.pill.gold{background:#f6efdf;color:var(--gold)}.pill.done{background:var(--green-soft);color:var(--green)}
+.metric{text-align:right}.metric small{display:block;color:var(--sub);font-size:11.5px;white-space:nowrap}.metric b{font-size:19px;font-variant-numeric:tabular-nums;white-space:nowrap}.metric.in b{color:var(--red)}.metric.out b{color:var(--green)}
+.caret{color:var(--sub);font-size:13px;text-align:center}.account-actions{display:flex;flex-direction:column;justify-content:center;gap:5px;padding:0 12px 0 0}
+.mini{font-size:12.5px;padding:5px 10px;border-radius:8px;border:1px solid var(--line);background:var(--card);color:var(--sub);white-space:nowrap}.mini:hover{border-color:var(--red);color:var(--red)}
+.account-detail{display:none;border-top:1px dashed var(--line);padding:10px 18px 15px;background:rgba(246,241,232,.35)}.account.open .account-detail{display:block}
+.detail-title{display:flex;justify-content:space-between;align-items:center;gap:10px;margin:2px 0 6px;font-size:13.5px;color:var(--sub)}
+.tx{display:flex;align-items:center;gap:12px;padding:11px 0;border-bottom:1px dashed var(--line)}.tx:last-child{border-bottom:0}
+.tx-kind{flex:0 0 55px;font-size:13px;font-weight:600}.tx-kind.in{color:var(--red)}.tx-kind.out{color:var(--green)}
+.tx-main{flex:1;min-width:0}.tx-main b{font-size:15px;font-weight:600}.tx-main small{display:block;color:var(--sub);font-size:12.5px;line-height:1.55;word-break:break-word}
+.tx-amt{font-size:18px;font-weight:700;font-variant-numeric:tabular-nums;white-space:nowrap}.tx-amt.in{color:var(--red)}.tx-amt.out{color:var(--green)}
+.tx-ops{display:flex;gap:5px}.empty{padding:50px 10px;text-align:center;color:var(--sub);display:none}
+.flat-list{margin-top:6px}.flat-row{display:flex;align-items:center;gap:14px;padding:15px 4px;border-bottom:1px solid var(--soft)}
+.flat-row .flat-who{flex:1;min-width:0}.flat-row .flat-who b{font-size:18px}.flat-row .flat-who small{display:block;color:var(--sub);font-size:13px;word-break:break-word}
+.panel{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:22px;margin-top:30px}.panel h2{margin:0 0 4px;font-size:20px;font-family:"Songti SC",serif}.panel .sub{font-size:13.5px;color:var(--sub);margin-bottom:16px}
+.bar-row{display:flex;align-items:center;gap:12px;margin-bottom:12px;font-size:14.5px}.bar-row .lb{flex:0 0 100px;color:var(--sub)}.bar-track{flex:1;height:12px;background:var(--soft);border-radius:99px;overflow:hidden}.bar-track i{display:block;height:100%;border-radius:99px;background:var(--red)}.bar-row .vl{flex:0 0 78px;text-align:right;font-variant-numeric:tabular-nums}
+.notes{margin-top:16px;border-top:1px dashed var(--line);padding-top:14px;font-size:14px;color:var(--sub);line-height:1.75}.notes b{color:var(--ink)}
+.btns{display:flex;gap:10px;margin-top:24px;flex-wrap:wrap}.foot{margin-top:28px;padding-top:18px;border-top:1px solid var(--line);font-size:13.5px;color:var(--sub);line-height:1.85}.foot b{color:var(--ink)}
+.mask{position:fixed;inset:0;background:rgba(42,37,33,.48);z-index:80;display:none;align-items:flex-start;justify-content:center;padding:35px 16px;overflow-y:auto}.mask.on{display:flex}
+.modal{background:var(--card);border-radius:18px;max-width:540px;width:100%;padding:24px;box-shadow:0 20px 60px rgba(42,37,33,.25)}.modal h3{margin:0 0 4px;font-size:22px;font-family:"Songti SC",serif}.modal .tip{font-size:13.5px;color:var(--sub);margin-bottom:18px}
+.f-row{margin-bottom:14px}.f-row label{display:block;font-size:14px;color:var(--sub);margin-bottom:6px}.f-row input,.f-row select,.f-row textarea{width:100%;font-size:16px;color:var(--ink);padding:11px 13px;border-radius:10px;border:1.5px solid var(--line);background:#fff}.f-row textarea{min-height:72px;resize:vertical}.f-2{display:grid;grid-template-columns:1fr 1fr;gap:12px}.f-err{color:var(--red);font-size:14px;min-height:20px;margin-top:4px}.m-btns{display:flex;gap:10px;justify-content:flex-end;margin-top:18px}
+.toast{position:fixed;left:50%;bottom:34px;transform:translateX(-50%);background:var(--ink);color:#fff;padding:12px 22px;border-radius:12px;font-size:15px;z-index:99;display:none;box-shadow:0 8px 24px rgba(0,0,0,.25);max-width:calc(100vw - 30px);text-align:center}
+@media(max-width:700px){
+  .wrap{padding:0 14px 55px}.hero{padding:28px 0 20px}.hero h1{font-size:35px}.hero p{font-size:14px}.seal{width:48px;height:48px;font-size:26px}
+  .stats{grid-template-columns:1fr 1fr;gap:10px}.stat{padding:14px}.stat span{font-size:24px}.retStrip{gap:7px 14px}
+  .seg button{font-size:13px;padding:8px 11px}.toolbar{gap:8px}.toolbar2 .btn{margin-left:0!important;width:100%}
+  .account-top{display:block}.account-toggle{width:100%;grid-template-columns:repeat(3,minmax(0,1fr)) 36px;gap:9px 6px;padding:15px 13px 10px}.account-toggle .pblock{grid-column:1/4;grid-row:1}.account-toggle .caret{grid-column:4;grid-row:1;white-space:nowrap}.metric{text-align:left;display:block;margin:0;min-width:0}.metric small{display:block;margin:0 0 2px;font-size:11px}.metric b{font-size:16px}.account-toggle .m1{grid-column:1;grid-row:2}.account-toggle .m2{grid-column:2;grid-row:2}.account-toggle .m3{grid-column:3;grid-row:2}
+  .account-actions{flex-direction:row;align-items:center;justify-content:flex-end;padding:0 12px 11px}.account-detail{padding:8px 13px 13px}.detail-title{align-items:flex-start}.detail-title .btn{flex:0 0 auto}
+  .tx{flex-wrap:wrap;gap:7px}.tx-kind{flex-basis:45px}.tx-amt{font-size:17px}.tx-ops{width:100%;padding-left:52px}.flat-row{flex-wrap:wrap;gap:8px}.flat-row .tx-ops{width:auto;padding-left:0}
+  .panel{padding:18px 15px}.bar-row .lb{flex-basis:86px;font-size:13px}.bar-row .vl{flex-basis:64px;font-size:13px}.btn{flex:1 1 44%;text-align:center}.f-2{grid-template-columns:1fr}.modal{padding:20px}.mask{padding-top:22px}
 }
-@media print{
-  body{background:#fff;font-size:12px}
-  .tools,.btns,.seal,.ops,.mask,.toast{display:none!important}
-  .panel,.stat{border:1px solid #ddd;box-shadow:none}
-  .row{page-break-inside:avoid}
-}
+@media print{body{background:#fff;font-size:12px}.tools,.btns,.seal,.account-actions,.tx-ops,.mask,.toast,.savebar,.detail-title .btn{display:none!important}.panel,.stat,.account{border:1px solid #ddd;box-shadow:none;break-inside:avoid}.account-detail{display:block!important}.account-toggle{grid-template-columns:1.3fr repeat(3,1fr)}}
 </style>
 </head>
 <body>
 <div class="wrap">
-
-  <div class="hero">
-    <div class="hero-l">
-      <div class="eyebrow">WEDDING GIFT LEDGER</div>
-      <h1>礼金簿</h1>
-      <p>婚礼收礼记录 · 可搜索、可增删改、含还礼状态</p>
-    </div>
+  <header class="hero">
+    <div><div class="eyebrow">PERSONAL GIFT LEDGER</div><h1>礼金簿</h1><p>按人记账，收礼、还礼与每一次往来都清楚</p></div>
     <div class="seal">囍</div>
-  </div>
+  </header>
+
+  <div class="savebar" role="status" aria-live="polite"><span class="dot"></span><b id="saveState">本机已保存</b><span id="saveTime"></span><span>· 当前为本机模式，自动云同步尚未开启</span></div>
 
   <div class="stats">
-    <div class="stat hot"><b>礼金合计</b><span id="stTotal">—<i>元</i></span></div>
-    <div class="stat"><b>记录笔数</b><span id="stCount">—<i>笔</i></span></div>
-    <div class="stat"><b>送礼人数</b><span id="stPeople">—<i>位</i></span></div>
-    <div class="stat"><b>单笔最高</b><span id="stMax">—<i>元</i></span></div>
+    <div class="stat hot"><b>共收礼金</b><span id="stIn">—<i>元</i></span></div>
+    <div class="stat"><b>共还礼金</b><span id="stOut">—<i>元</i></span></div>
+    <div class="stat net"><b>净差额（收−还）</b><span id="stNet">—<i>元</i></span></div>
+    <div class="stat"><b>往来账户</b><span id="stPeople">—<i>位</i></span></div>
   </div>
   <div class="retStrip" id="retStrip"></div>
 
   <div class="tools">
-    <div class="search">
-      <input id="q" type="search" autocomplete="off" placeholder="搜名字、拼音、金额、还礼状态，例如：王 / wang / 600 / 待还">
-      <button class="clear" id="clearBtn" aria-label="清空">×</button>
-    </div>
+    <div class="search"><input id="q" type="search" autocomplete="off" placeholder="搜姓名、拼音、金额、事由或备注"><button class="clear" id="clearBtn" aria-label="清空搜索">×</button></div>
     <div class="toolbar">
-      <div class="seg" id="seg">
-        <button data-sort="orig" class="on">原始顺序</button>
-        <button data-sort="desc">金额从高到低</button>
-        <button data-sort="asc">金额从低到高</button>
-        <button data-sort="name">按姓名</button>
-      </div>
+      <div class="seg" id="viewSeg"><button data-view="people" class="on">往来账户</button><button data-view="transactions">逐笔明细</button></div>
       <div class="count" id="count"></div>
     </div>
+    <div class="toolbar">
+      <div class="seg" id="sortSeg"><button data-sort="orig" class="on">默认顺序</button><button data-sort="received">收礼最多</button><button data-sort="net">净差额</button><button data-sort="name">按姓名</button></div>
+    </div>
     <div class="toolbar2">
-      <div class="seg" id="fseg">
-        <button data-f="all" class="on">全部</button>
-        <button data-f="none">无还礼记录</button>
-        <button data-f="pending">待还礼</button>
-        <button data-f="done">已还礼</button>
-      </div>
-      <button class="btn btn-p" style="margin-left:auto;padding:9px 18px" onclick="openForm(null)">＋ 新增记录</button>
+      <div class="seg" id="filterSeg"><button data-f="all" class="on">全部</button><button data-f="pending">有待还</button><button data-f="done">有已还</button><button data-f="none">无还礼记录</button></div>
+      <button class="btn btn-p" style="margin-left:auto;padding:9px 18px" onclick="openTx(null,null)">＋ 记一笔</button>
     </div>
   </div>
 
-  <div class="list" id="list"></div>
-  <div class="empty" id="empty">没有匹配的记录，换个关键词或筛选条件试试。</div>
+  <main>
+    <div class="section-head"><h2 id="listTitle">往来账户</h2><p id="listHint">点姓名展开全部往来</p></div>
+    <div id="accountList"></div>
+    <div id="flatList" class="flat-list" style="display:none"></div>
+    <div class="empty" id="empty">没有匹配的内容，换个关键词或筛选条件试试。</div>
+  </main>
 
-  <div class="panel">
-    <h2>金额分布</h2>
-    <div class="sub">按单笔礼金区间统计，实时跟随上方搜索与筛选</div>
-    <div id="bars"></div>
-    <div class="notes" id="notes"></div>
-  </div>
+  <section class="panel">
+    <h2>收礼金额分布</h2><div class="sub">只统计已收礼金；待还礼不计入已还金额</div><div id="bars"></div><div class="notes" id="notes"></div>
+  </section>
 
   <div class="btns">
-    <button class="btn btn-p" onclick="exportCSV()">导出 CSV</button>
-    <button class="btn btn-g" onclick="exportHTML()">导出完整网页（含最新数据）</button>
-    <button class="btn btn-g" onclick="exportJSON()">备份数据 JSON</button>
-    <button class="btn btn-g" onclick="document.getElementById('importFile').click()">导入 JSON</button>
-    <input type="file" id="importFile" accept=".json" style="display:none">
-    <button class="btn btn-g" onclick="resetData()">恢复初始数据</button>
+    <button class="btn btn-p" onclick="exportJSON()">备份全部数据</button>
+    <button class="btn btn-g" onclick="document.getElementById('importFile').click()">导入备份</button>
+    <input type="file" id="importFile" accept=".json,application/json" style="display:none">
+    <button class="btn btn-g" onclick="exportCSV()">导出 CSV</button>
+    <button class="btn btn-g" onclick="exportHTML()">导出完整网页</button>
+    <button class="btn btn-g" onclick="resetData()">恢复初始名单</button>
     <button class="btn btn-g" onclick="window.print()">打印 / 存 PDF</button>
   </div>
 
-  <div class="foot">
-    本页为单文件静态网页，无后台、无第三方统计。你在页面上的增删改会<b>自动存在当前浏览器</b>，换手机或清缓存后不会自动同步。<br>
-    要长期保存或换设备：点「<b>导出完整网页</b>」会得到一个已写入最新数据的新 html 文件，用它替换旧文件即可；或点「备份数据 JSON」留底。
-  </div>
+  <footer class="foot">
+    <b>换设备使用：</b>旧设备点「备份全部数据」，把 JSON 文件发到新设备，再点「导入备份」。这会完整迁移账户和往来记录，但不是自动同步。<br>
+    本页所有修改会自动保存在当前浏览器。清理浏览器数据前请先备份；同名姓名会归入同一账户，联名礼按原记录保留为一个联名账户。
+  </footer>
 </div>
 
-<div class="mask" id="mask">
+<datalist id="peopleNames"></datalist>
+
+<div class="mask" id="txMask" role="dialog" aria-modal="true" aria-labelledby="txTitle">
   <div class="modal">
-    <h3 id="formTitle">新增记录</h3>
-    <div class="tip">带 * 为必填。拼音和首字母用于搜索，不会也能留空。</div>
-    <div class="f-row"><label>姓名 *</label><input id="f_n" placeholder="例如：王英彬"></div>
+    <h3 id="txTitle">记一笔</h3><div class="tip">新姓名会自动建立账户；待还金额只作提醒，不计入“共还礼金”。</div>
+    <div class="f-row"><label for="f_name">姓名或联名账户 *</label><input id="f_name" list="peopleNames" placeholder="例如：王英彬" autocomplete="off"></div>
     <div class="f-2">
-      <div class="f-row"><label>礼金金额（元）*</label><input id="f_a" type="number" min="0" step="1" placeholder="例如：600"></div>
-      <div class="f-row"><label>标签（选填）</label><input id="f_tag" placeholder="例如：泸州 / 联名"></div>
-    </div>
-    <div class="f-2">
-      <div class="f-row"><label>拼音（选填）</label><input id="f_py" placeholder="wang ying bin"></div>
-      <div class="f-row"><label>首字母（选填）</label><input id="f_ab" placeholder="wyb"></div>
+      <div class="f-row"><label for="f_kind">往来方向</label><select id="f_kind"><option value="receive">收到礼金</option><option value="return">我还礼金</option></select></div>
+      <div class="f-row"><label for="f_amount">金额（元）*</label><input id="f_amount" type="number" min="0.01" step="0.01" placeholder="例如：600"></div>
     </div>
     <div class="f-2">
-      <div class="f-row"><label>还礼状态</label>
-        <select id="f_rs">
-          <option value="none">无还礼记录</option>
-          <option value="pending">待还礼</option>
-          <option value="done">已还礼</option>
-        </select>
-      </div>
-      <div class="f-row"><label>已还金额（元）</label><input id="f_ra" type="number" min="0" step="1" placeholder="已还才填"></div>
+      <div class="f-row"><label for="f_occasion">事由</label><input id="f_occasion" placeholder="例如：结婚 / 满月 / 乔迁"></div>
+      <div class="f-row"><label for="f_date">日期（可选）</label><input id="f_date" type="date"></div>
     </div>
-    <div class="f-row"><label>备注（选填）</label><input id="f_note" placeholder="例如：还礼 888 元"></div>
-    <div class="f-err" id="f_err"></div>
-    <div class="m-btns">
-      <button class="btn btn-g" onclick="closeForm()">取消</button>
-      <button class="btn btn-p" onclick="saveForm()">保存</button>
-    </div>
+    <div class="f-row" id="statusRow"><label for="f_status">还礼状态</label><select id="f_status"><option value="done">已还</option><option value="pending">待还</option></select></div>
+    <div class="f-row"><label for="f_note">备注（可选）</label><textarea id="f_note" placeholder="补充地点、礼物或其他说明"></textarea></div>
+    <div class="f-err" id="txErr" role="alert"></div>
+    <div class="m-btns"><button class="btn btn-g" onclick="closeTx()">取消</button><button class="btn btn-p" id="txSave" onclick="saveTx()">保存</button></div>
   </div>
 </div>
-<div class="toast" id="toast"></div>
 
-<script id="gift-meta" type="application/json">{"v":2,"id":"wedding-2026-01"}</script>
+<div class="mask" id="personMask" role="dialog" aria-modal="true" aria-labelledby="personTitle">
+  <div class="modal">
+    <h3 id="personTitle">编辑账户</h3><div class="tip">改名不会丢失名下往来；拼音与首字母只用于搜索。</div>
+    <div class="f-row"><label for="p_name">姓名或联名账户 *</label><input id="p_name"></div>
+    <div class="f-2"><div class="f-row"><label for="p_py">拼音</label><input id="p_py" placeholder="wang ying bin"></div><div class="f-row"><label for="p_ab">首字母</label><input id="p_ab" placeholder="wyb"></div></div>
+    <div class="f-2"><div class="f-row"><label for="p_tag">标签</label><input id="p_tag" placeholder="例如：泸州 / 联名"></div><div class="f-row"><label for="p_note">账户备注</label><input id="p_note" placeholder="可选"></div></div>
+    <div class="f-err" id="personErr" role="alert"></div>
+    <div class="m-btns"><button class="btn btn-g" onclick="closePerson()">取消</button><button class="btn btn-p" onclick="savePerson()">保存</button></div>
+  </div>
+</div>
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
 <script id="gift-data" type="application/json">
-[
-  {"n":"代成浩","a":1000,"py":"dai cheng hao","ab":"dch","rs":"none","ra":null},
-  {"n":"凌晨曦","a":200,"py":"ling chen xi","ab":"lcx","rs":"none","ra":null},
-  {"n":"秦宝辉","a":2000,"py":"qin bao hui","ab":"qbh","rs":"none","ra":null},
-  {"n":"钟亨业","a":2000,"py":"zhong heng ye","ab":"zhy","rs":"none","ra":null},
-  {"n":"陈柏汐","a":600,"py":"chen bai xi chen bo xi","ab":"cbx","rs":"none","ra":null},
-  {"n":"李昕昊","a":600,"py":"li xin hao","ab":"lxh","rs":"none","ra":null},
-  {"n":"王英彬","a":8888,"py":"wang ying bin","ab":"wyb","rs":"none","ra":null},
-  {"n":"周赵阳","a":600,"py":"zhou zhao yang","ab":"zzy","rs":"none","ra":null},
-  {"n":"薛煜恒","a":600,"py":"xue yu heng","ab":"xyh","rs":"none","ra":null},
-  {"n":"刘凯峰","a":600,"py":"liu kai feng","ab":"lkf","rs":"none","ra":null},
-  {"n":"张智超","a":600,"py":"zhang zhi chao","ab":"zzc","rs":"none","ra":null},
-  {"n":"宋国鑫","a":400,"py":"song guo xin","ab":"sgx","rs":"none","ra":null},
-  {"n":"宴林英","a":588,"py":"yan lin ying","ab":"yly","note":"还礼 888 元","rs":"done","ra":888},
-  {"n":"张玉芳","a":2000,"py":"zhang yu fang","ab":"zyf","rs":"none","ra":null},
-  {"n":"张玉刚","a":2000,"py":"zhang yu gang","ab":"zyg","rs":"none","ra":null},
-  {"n":"锦云（杨晓磊、刘洪禹）","a":1000,"py":"jin yun yang xiao lei liu hong yu","ab":"jy yxl lhy","tag":"联名","rs":"none","ra":null},
-  {"n":"泸州-闵媛","a":240,"py":"lu zhou min yuan","ab":"lz my","tag":"泸州","rs":"none","ra":null},
-  {"n":"泸州-刘馨淼","a":240,"py":"lu zhou liu xin miao","ab":"lz lxm","tag":"泸州","rs":"none","ra":null},
-  {"n":"钟子恒","a":400,"py":"zhong zi heng","ab":"zzh","rs":"none","ra":null},
-  {"n":"薛亮","a":2000,"py":"xue liang","ab":"xl","rs":"none","ra":null}
-]
+{
+  "version": 3,
+  "dataset": "wedding-gift-ledger",
+  "people": [
+    {"id":"p01","n":"代成浩","py":"dai cheng hao","ab":"dch","tag":"","note":"","order":1},
+    {"id":"p02","n":"凌晨曦","py":"ling chen xi","ab":"lcx","tag":"","note":"","order":2},
+    {"id":"p03","n":"秦宝辉","py":"qin bao hui","ab":"qbh","tag":"","note":"","order":3},
+    {"id":"p04","n":"钟亨业","py":"zhong heng ye","ab":"zhy","tag":"","note":"","order":4},
+    {"id":"p05","n":"陈柏汐","py":"chen bai xi chen bo xi","ab":"cbx","tag":"","note":"","order":5},
+    {"id":"p06","n":"李昕昊","py":"li xin hao","ab":"lxh","tag":"","note":"","order":6},
+    {"id":"p07","n":"王英彬","py":"wang ying bin","ab":"wyb","tag":"","note":"","order":7},
+    {"id":"p08","n":"周赵阳","py":"zhou zhao yang","ab":"zzy","tag":"","note":"","order":8},
+    {"id":"p09","n":"薛煜恒","py":"xue yu heng","ab":"xyh","tag":"","note":"","order":9},
+    {"id":"p10","n":"刘凯峰","py":"liu kai feng","ab":"lkf","tag":"","note":"","order":10},
+    {"id":"p11","n":"张智超","py":"zhang zhi chao","ab":"zzc","tag":"","note":"","order":11},
+    {"id":"p12","n":"宋国鑫","py":"song guo xin","ab":"sgx","tag":"","note":"","order":12},
+    {"id":"p13","n":"宴林英","py":"yan lin ying","ab":"yly","tag":"","note":"","order":13},
+    {"id":"p14","n":"张玉芳","py":"zhang yu fang","ab":"zyf","tag":"","note":"","order":14},
+    {"id":"p15","n":"张玉刚","py":"zhang yu gang","ab":"zyg","tag":"","note":"","order":15},
+    {"id":"p16","n":"锦云（杨晓磊、刘洪禹）","py":"jin yun yang xiao lei liu hong yu","ab":"jy yxl lhy","tag":"联名","note":"","order":16},
+    {"id":"p17","n":"泸州-闵媛","py":"lu zhou min yuan","ab":"lz my","tag":"泸州","note":"","order":17},
+    {"id":"p18","n":"泸州-刘馨淼","py":"lu zhou liu xin miao","ab":"lz lxm","tag":"泸州","note":"","order":18},
+    {"id":"p19","n":"钟子恒","py":"zhong zi heng","ab":"zzh","tag":"","note":"","order":19},
+    {"id":"p20","n":"薛亮","py":"xue liang","ab":"xl","tag":"","note":"","order":20}
+  ],
+  "transactions": [
+    {"id":"t01","p":"p01","kind":"receive","amount":1000,"occasion":"结婚","date":"","status":"done","note":"","seq":1},
+    {"id":"t02","p":"p02","kind":"receive","amount":200,"occasion":"结婚","date":"","status":"done","note":"","seq":2},
+    {"id":"t03","p":"p03","kind":"receive","amount":2000,"occasion":"结婚","date":"","status":"done","note":"","seq":3},
+    {"id":"t04","p":"p04","kind":"receive","amount":2000,"occasion":"结婚","date":"","status":"done","note":"","seq":4},
+    {"id":"t05","p":"p05","kind":"receive","amount":600,"occasion":"结婚","date":"","status":"done","note":"","seq":5},
+    {"id":"t06","p":"p06","kind":"receive","amount":600,"occasion":"结婚","date":"","status":"done","note":"","seq":6},
+    {"id":"t07","p":"p07","kind":"receive","amount":8888,"occasion":"结婚","date":"","status":"done","note":"","seq":7},
+    {"id":"t08","p":"p08","kind":"receive","amount":600,"occasion":"结婚","date":"","status":"done","note":"","seq":8},
+    {"id":"t09","p":"p09","kind":"receive","amount":600,"occasion":"结婚","date":"","status":"done","note":"","seq":9},
+    {"id":"t10","p":"p10","kind":"receive","amount":600,"occasion":"结婚","date":"","status":"done","note":"","seq":10},
+    {"id":"t11","p":"p11","kind":"receive","amount":600,"occasion":"结婚","date":"","status":"done","note":"","seq":11},
+    {"id":"t12","p":"p12","kind":"receive","amount":400,"occasion":"结婚","date":"","status":"done","note":"","seq":12},
+    {"id":"t13","p":"p13","kind":"receive","amount":588,"occasion":"结婚","date":"","status":"done","note":"","seq":13},
+    {"id":"t14","p":"p14","kind":"receive","amount":2000,"occasion":"结婚","date":"","status":"done","note":"","seq":14},
+    {"id":"t15","p":"p15","kind":"receive","amount":2000,"occasion":"结婚","date":"","status":"done","note":"","seq":15},
+    {"id":"t16","p":"p16","kind":"receive","amount":1000,"occasion":"结婚","date":"","status":"done","note":"","seq":16},
+    {"id":"t17","p":"p17","kind":"receive","amount":240,"occasion":"结婚","date":"","status":"done","note":"","seq":17},
+    {"id":"t18","p":"p18","kind":"receive","amount":240,"occasion":"结婚","date":"","status":"done","note":"","seq":18},
+    {"id":"t19","p":"p19","kind":"receive","amount":400,"occasion":"结婚","date":"","status":"done","note":"","seq":19},
+    {"id":"t20","p":"p20","kind":"receive","amount":2000,"occasion":"结婚","date":"","status":"done","note":"","seq":20},
+    {"id":"t21","p":"p13","kind":"return","amount":888,"occasion":"结婚还礼","date":"","status":"done","note":"原记录：还礼 888 元","seq":21}
+  ]
+}
 </script>
 
 <script>
 (function(){
 "use strict";
-var RS_TEXT = {none:'无还礼记录', pending:'待还礼', done:'已还礼'};
-var BASE = [];
-try { BASE = JSON.parse(document.getElementById('gift-data').textContent); } catch(e){ BASE = []; }
-var META = {};
-try { META = JSON.parse(document.getElementById('gift-meta').textContent); } catch(e){ META = {id:'wedding-2026-01'}; }
-var LS_KEY = 'gift-ledger-' + (META.id || 'default');
+var LS_KEY='gift-ledger-people-v3', LEGACY_KEY='gift-ledger-wedding-2026-01';
+var BASE=JSON.parse(document.getElementById('gift-data').textContent);
+var state={people:[],transactions:[]};
+var view='people',kw='',sortMode='orig',filterMode='all',openAccounts={},editingTx=null,editingPerson=null,busy=false;
+var seqCounter=100,orderCounter=100;
 
-var records = [], editingId = null;
-var kw = '', sortMode = 'orig', filterMode = 'all', uid = 1;
-
-function withIds(arr){
-  return arr.map(function(d){
-    var o = Object.assign({}, d);
-    o._id = ++uid;
-    o.a = Number(o.a) || 0;
-    o.py = o.py || ''; o.ab = o.ab || '';
-    o.rs = RS_TEXT[o.rs] ? o.rs : 'none';
-    o.ra = (o.ra===null || o.ra===undefined || o.ra==='') ? null : Number(o.ra);
-    return o;
+function esc(s){return String(s==null?'':s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;')}
+function fmt(n){return Number(n||0).toLocaleString('zh-CN',{maximumFractionDigits:2})}
+function norm(s){return String(s||'').trim().toLowerCase().replace(/\s+/g,' ')}
+function clone(x){return JSON.parse(JSON.stringify(x))}
+function newId(prefix){return prefix+Date.now().toString(36)+Math.random().toString(36).slice(2,7)}
+function nextSeq(){seqCounter+=1;return seqCounter}
+function personById(id){return state.people.find(function(p){return p.id===id})}
+function txsOf(id){return state.transactions.filter(function(t){return t.p===id}).sort(function(a,b){return a.seq-b.seq})}
+function settled(t){return t.status!=='pending'}
+function sum(arr,field){return arr.reduce(function(s,x){return s+Number(x[field]||0)},0)}
+function summary(id){
+  var ts=txsOf(id),ins=ts.filter(function(t){return t.kind==='receive'&&settled(t)}),outs=ts.filter(function(t){return t.kind==='return'&&settled(t)}),pending=ts.filter(function(t){return t.kind==='return'&&t.status==='pending'});
+  return {received:sum(ins,'amount'),returned:sum(outs,'amount'),net:sum(ins,'amount')-sum(outs,'amount'),count:ts.length,pending:pending.length,pendingAmount:sum(pending,'amount')};
+}
+function cleanState(raw){
+  var people=(raw.people||[]).map(function(p,i){return{id:String(p.id||newId('p')),n:String(p.n||'').trim(),py:String(p.py||''),ab:String(p.ab||''),tag:String(p.tag||''),note:String(p.note||''),order:Number(p.order)||i+1}});
+  var ids={};people.forEach(function(p){ids[p.id]=true});
+  var txs=(raw.transactions||[]).map(function(t,i){return{id:String(t.id||newId('t')),p:String(t.p||''),kind:t.kind==='return'?'return':'receive',amount:Number(t.amount),occasion:String(t.occasion||''),date:String(t.date||''),status:t.status==='pending'?'pending':'done',note:String(t.note||''),seq:Number(t.seq)||i+1}});
+  if(people.some(function(p){return!p.n}))throw new Error('存在没有姓名的账户');
+  if(new Set(people.map(function(p){return p.n})).size!==people.length)throw new Error('存在同名账户，请先合并后再导入');
+  if(txs.some(function(t){return!ids[t.p]||!isFinite(t.amount)||t.amount<=0}))throw new Error('存在无效金额或找不到对应账户的记录');
+  return{version:3,dataset:'wedding-gift-ledger',people:people,transactions:txs,updatedAt:raw.updatedAt||''};
+}
+function migrateLegacy(arr){
+  var raw={people:[],transactions:[]},map={};
+  arr.forEach(function(d,i){
+    var n=String(d.n||'').trim();if(!n)return;
+    if(!map[n]){var pid='lp'+(i+1);map[n]=pid;raw.people.push({id:pid,n:n,py:d.py||'',ab:d.ab||'',tag:d.tag||'',note:'',order:raw.people.length+1})}
+    raw.transactions.push({id:'lt'+(raw.transactions.length+1),p:map[n],kind:'receive',amount:Number(d.a)||0,occasion:'结婚',date:'',status:'done',note:d.note||'',seq:raw.transactions.length+1});
+    if((d.rs==='done'||d.rs==='pending')&&d.ra!=null&&Number(d.ra)>0){raw.transactions.push({id:'lt'+(raw.transactions.length+1),p:map[n],kind:'return',amount:Number(d.ra),occasion:'还礼',date:'',status:d.rs==='pending'?'pending':'done',note:'由旧版记录迁移',seq:raw.transactions.length+1})}
   });
+  return cleanState(raw);
 }
 function load(){
-  var saved = null;
-  try { saved = JSON.parse(localStorage.getItem(LS_KEY) || 'null'); } catch(e){}
-  records = withIds(Array.isArray(saved) && saved.length ? saved : BASE);
+  var raw=null,legacy=null;
+  try{raw=JSON.parse(localStorage.getItem(LS_KEY)||'null')}catch(e){}
+  try{legacy=JSON.parse(localStorage.getItem(LEGACY_KEY)||'null')}catch(e){}
+  try{
+    if(raw&&Array.isArray(raw.people)&&Array.isArray(raw.transactions))state=cleanState(raw);
+    else if(Array.isArray(legacy)&&legacy.length)state=migrateLegacy(legacy);
+    else state=cleanState(clone(BASE));
+  }catch(e){state=cleanState(clone(BASE));setTimeout(function(){toast('本机备份格式异常，已载入初始名单')},100)}
+  seqCounter=Math.max.apply(null,state.transactions.map(function(t){return t.seq}).concat([100]));
+  orderCounter=Math.max.apply(null,state.people.map(function(p){return p.order}).concat([100]));
 }
-function persist(){ try { localStorage.setItem(LS_KEY, JSON.stringify(records.map(strip))); } catch(e){} }
-function strip(d){ return {n:d.n,a:d.a,py:d.py,ab:d.ab,tag:d.tag||'',note:d.note||'',rs:d.rs,ra:d.ra}; }
-function fmt(n){ return Number(n).toLocaleString('zh-CN'); }
-function esc(s){ return String(s==null?'':s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;'); }
-function norm(s){ return String(s||'').trim().toLowerCase().replace(/\s+/g,' '); }
-
-function match(d){
-  if(kw){
-    var hay=(d.n+' '+d.py+' '+d.ab+' '+d.a+' '+(d.note||'')+' '+(d.tag||'')+' '+RS_TEXT[d.rs]+' '+(d.ra==null?'':d.ra)).toLowerCase();
-    if(!kw.split(' ').every(function(k){return hay.indexOf(k)!==-1;})) return false;
-  }
-  if(filterMode!=='all' && d.rs!==filterMode) return false;
-  return true;
+function persist(){
+  state.updatedAt=new Date().toISOString();
+  try{localStorage.setItem(LS_KEY,JSON.stringify(state));document.getElementById('saveState').textContent='本机已保存';document.getElementById('saveTime').textContent=new Date().toLocaleTimeString('zh-CN',{hour:'2-digit',minute:'2-digit'});return true}
+  catch(e){document.getElementById('saveState').textContent='保存失败';toast('浏览器存储空间不足，请立即备份数据');return false}
 }
-function currentList(){
-  var arr = records.filter(match);
-  if(sortMode==='desc') arr.sort(function(x,y){return y.a-x.a||x._id-y._id;});
-  else if(sortMode==='asc') arr.sort(function(x,y){return x.a-y.a||x._id-y._id;});
-  else if(sortMode==='name') arr.sort(function(x,y){return x.n.localeCompare(y.n,'zh');});
-  else arr.sort(function(x,y){return x._id-y._id;});
+function matchText(p,ts){
+  if(!kw)return true;
+  var hay=[p.n,p.py,p.ab,p.tag,p.note].concat(ts.map(function(t){return[t.amount,t.occasion,t.date,t.note,t.kind==='receive'?'收礼 收到':'还礼 已还',t.status==='pending'?'待还':'已完成'].join(' ')})).join(' ').toLowerCase();
+  return kw.split(' ').every(function(k){return hay.indexOf(k)!==-1});
+}
+function visiblePeople(){
+  var arr=state.people.filter(function(p){
+    var ts=txsOf(p.id),s=summary(p.id);
+    if(!matchText(p,ts))return false;
+    if(filterMode==='pending'&&!s.pending)return false;
+    if(filterMode==='done'&&!ts.some(function(t){return t.kind==='return'&&t.status==='done'}))return false;
+    if(filterMode==='none'&&ts.some(function(t){return t.kind==='return'}))return false;
+    return true;
+  });
+  if(sortMode==='received')arr.sort(function(a,b){return summary(b.id).received-summary(a.id).received||a.order-b.order});
+  else if(sortMode==='net')arr.sort(function(a,b){return summary(b.id).net-summary(a.id).net||a.order-b.order});
+  else if(sortMode==='name')arr.sort(function(a,b){return a.n.localeCompare(b.n,'zh')});
+  else arr.sort(function(a,b){return a.order-b.order});
   return arr;
 }
-function hi(text){
-  var t = esc(text);
-  if(!kw) return t;
-  kw.split(' ').forEach(function(k){
-    if(!k) return;
-    var reg=new RegExp('('+k.replace(/[.*+?^${}()|[\]\\]/g,'\\$&')+')','gi');
-    t=t.replace(reg,'<mark>$1</mark>');
-  });
-  return t;
+function visibleTx(){
+  var ids={};visiblePeople().forEach(function(p){ids[p.id]=true});
+  var arr=state.transactions.filter(function(t){return ids[t.p]});
+  if(sortMode==='received')arr.sort(function(a,b){return b.amount-a.amount||a.seq-b.seq});
+  else if(sortMode==='net')arr.sort(function(a,b){return(b.kind==='return'?-1:1)*b.amount-(a.kind==='return'?-1:1)*a.amount||a.seq-b.seq});
+  else if(sortMode==='name')arr.sort(function(a,b){return personById(a.p).n.localeCompare(personById(b.p).n,'zh')||a.seq-b.seq});
+  else arr.sort(function(a,b){return a.seq-b.seq});
+  return arr;
 }
-
+function hi(text){var out=esc(text);if(!kw)return out;kw.split(' ').forEach(function(k){if(!k)return;var reg=new RegExp('('+k.replace(/[.*+?^${}()|[\]\\]/g,'\\$&')+')','gi');out=out.replace(reg,'<mark>$1</mark>')});return out}
+function txHTML(t,flat){
+  var p=personById(t.p),incoming=t.kind==='receive',pending=t.status==='pending';
+  var meta=[flat?p.n:'',t.occasion||'未填事由',t.date||'未记日期',pending?'待还':'已完成',t.note].filter(Boolean).join(' · ');
+  return '<div class="'+(flat?'flat-row':'tx')+'">'
+    +(flat?'':'<div class="tx-kind '+(incoming?'in':'out')+'">'+(incoming?'收礼':pending?'待还':'还礼')+'</div>')
+    +'<div class="'+(flat?'flat-who':'tx-main')+'"><b>'+(flat?hi(p.n):incoming?'收到礼金':pending?'计划还礼':'还出礼金')+'</b><small>'+esc(meta)+'</small></div>'
+    +'<div class="tx-amt '+(incoming?'in':'out')+'">'+(incoming?'+':'−')+fmt(t.amount)+' 元</div>'
+    +'<div class="tx-ops"><button class="mini" onclick="openTx(\''+t.id+'\',null)">改</button><button class="mini" onclick="deleteTx(\''+t.id+'\')">删</button></div></div>';
+}
 function render(){
-  var cur=currentList();
-  var sum=cur.reduce(function(s,d){return s+d.a;},0);
-  var people={}; cur.forEach(function(d){people[d.n]=1;});
-  var maxA=cur.reduce(function(m,d){return Math.max(m,d.a);},0);
-
-  document.getElementById('stTotal').innerHTML=fmt(sum)+'<i>元</i>';
-  document.getElementById('stCount').innerHTML=cur.length+'<i>笔</i>';
-  document.getElementById('stPeople').innerHTML=Object.keys(people).length+'<i>位</i>';
-  document.getElementById('stMax').innerHTML=fmt(maxA)+'<i>元</i>';
-  document.getElementById('count').innerHTML=(kw||filterMode!=='all')
-    ?'命中 <b>'+cur.length+'</b> 笔 · 合计 <b>'+fmt(sum)+'</b> 元'
-    :'共 '+records.length+' 笔 · '+fmt(sum)+' 元';
-
-  var done=records.filter(function(d){return d.rs==='done';});
-  var pend=records.filter(function(d){return d.rs==='pending';});
-  var none=records.filter(function(d){return d.rs==='none';});
-  var doneSum=done.reduce(function(s,d){return s+(d.ra||0);},0);
-  document.getElementById('retStrip').innerHTML=
-    '<span>还礼 · 已还 <b class="g">'+done.length+'</b> 笔，共 <b class="g">'+fmt(doneSum)+'</b> 元</span>'
-    +'<span>待还 <b>'+pend.length+'</b> 笔</span>'
-    +'<span>无记录 '+none.length+' 笔</span>';
-
-  document.getElementById('list').innerHTML=cur.map(function(d,i){
-    var pills='';
-    if(d.tag) pills+='<span class="tagpill'+(d.tag==='联名'?' gold':'')+'">'+esc(d.tag)+'</span>';
-    if(d.rs==='done') pills+='<span class="tagpill done">已还 '+fmt(d.ra||0)+' 元</span>';
-    if(d.rs==='pending') pills+='<span class="tagpill pending">待还礼</span>';
-    var meta=[d.ab,d.py.split(' ').slice(0,3).join(' ')].filter(Boolean).join(' · ');
-    return '<div class="row">'
-      +'<div class="idx">'+(i+1)+'</div>'
-      +'<div class="who"><div class="nm">'+hi(d.n)+pills+'</div>'
-      +(meta?'<div class="mt">'+esc(meta)+'</div>':'')+'</div>'
-      +'<div class="amt">'+fmt(d.a)+'<i>元</i></div>'
-      +'<div class="ops"><button class="mini" onclick="editRec('+d._id+')">改</button>'
-      +'<button class="mini" onclick="delRec('+d._id+')">删</button></div></div>'
-      +(d.note?'<div class="rowsub">备注：'+esc(d.note)+'</div>':'');
+  var received=state.transactions.filter(function(t){return t.kind==='receive'&&settled(t)}),returned=state.transactions.filter(function(t){return t.kind==='return'&&t.status==='done'}),pending=state.transactions.filter(function(t){return t.kind==='return'&&t.status==='pending'});
+  var inTotal=sum(received,'amount'),outTotal=sum(returned,'amount');
+  document.getElementById('stIn').innerHTML=fmt(inTotal)+'<i>元</i>';document.getElementById('stOut').innerHTML=fmt(outTotal)+'<i>元</i>';
+  document.getElementById('stNet').innerHTML=fmt(inTotal-outTotal)+'<i>元</i>';document.getElementById('stPeople').innerHTML=state.people.length+'<i>位</i>';
+  var pendingPeople=state.people.filter(function(p){return summary(p.id).pending>0}).length;
+  document.getElementById('retStrip').innerHTML='<span>收礼 <b>'+received.length+'</b> 笔</span><span>已还 <b class="g">'+returned.length+'</b> 笔，共 <b class="g">'+fmt(outTotal)+'</b> 元</span><span>待还 <b>'+pendingPeople+'</b> 人 / '+pending.length+' 笔，计划 <b>'+fmt(sum(pending,'amount'))+'</b> 元</span>';
+  document.getElementById('peopleNames').innerHTML=state.people.map(function(p){return'<option value="'+esc(p.n)+'"></option>'}).join('');
+  var people=visiblePeople(),txs=visibleTx();
+  document.getElementById('count').innerHTML=view==='people'?'显示 <b>'+people.length+'</b> 个账户':'显示 <b>'+txs.length+'</b> 笔往来';
+  document.getElementById('listTitle').textContent=view==='people'?'往来账户':'逐笔明细';document.getElementById('listHint').textContent=view==='people'?'点姓名展开全部往来':'每条记录都可单独修改';
+  document.getElementById('accountList').style.display=view==='people'?'block':'none';document.getElementById('flatList').style.display=view==='transactions'?'block':'none';
+  document.getElementById('accountList').innerHTML=people.map(function(p){
+    var s=summary(p.id),ts=txsOf(p.id),pills='';
+    if(p.tag)pills+='<span class="pill'+(p.tag==='联名'?' gold':'')+'">'+esc(p.tag)+'</span>';
+    if(s.pending)pills+='<span class="pill gold">待还 '+fmt(s.pendingAmount)+' 元</span>';
+    else if(s.returned>0)pills+='<span class="pill done">有已还</span>';
+    var meta=[p.ab,p.note].filter(Boolean).join(' · ');
+    return '<article class="account'+(openAccounts[p.id]?' open':'')+'"><div class="account-top"><button class="account-toggle" onclick="toggleAccount(\''+p.id+'\')" aria-expanded="'+(openAccounts[p.id]?'true':'false')+'">'
+      +'<div class="pblock"><div class="pname">'+hi(p.n)+pills+'</div>'+(meta?'<div class="pmeta">'+esc(meta)+'</div>':'')+'</div>'
+      +'<div class="metric in m1"><small>共收</small><b>'+fmt(s.received)+' 元</b></div><div class="metric out m2"><small>共还</small><b>'+fmt(s.returned)+' 元</b></div><div class="metric m3"><small>净差额</small><b>'+fmt(s.net)+' 元</b></div><span class="caret">'+(openAccounts[p.id]?'收起':'展开')+'</span></button>'
+      +'<div class="account-actions"><button class="mini" onclick="openPerson(\''+p.id+'\')">改人</button><button class="mini" onclick="deletePerson(\''+p.id+'\')">删户</button></div></div>'
+      +'<div class="account-detail"><div class="detail-title"><span>共 '+s.count+' 笔往来 · 净差额 = 共收 − 共还</span><button class="btn btn-g btn-sm" onclick="openTx(null,\''+p.id+'\')">给 TA 记一笔</button></div>'+(ts.length?ts.map(function(t){return txHTML(t,false)}).join(''):'<div class="pmeta">暂无往来，点右上方记一笔。</div>')+'</div></article>';
   }).join('');
-  document.getElementById('empty').style.display=cur.length?'none':'block';
-  document.getElementById('clearBtn').style.display=document.getElementById('q').value?'block':'none';
-  renderBars(cur); renderNotes();
+  document.getElementById('flatList').innerHTML=txs.map(function(t){return txHTML(t,true)}).join('');
+  var empty=(view==='people'?people.length:txs.length)===0;document.getElementById('empty').style.display=empty?'block':'none';document.getElementById('clearBtn').style.display=kw?'block':'none';
+  renderBars(txs.filter(function(t){return t.kind==='receive'&&settled(t)}));renderNotes(pending);
 }
-
 function renderBars(arr){
-  var buckets=[
-    {lb:'200–399 元',t:function(a){return a>=200&&a<400;}},
-    {lb:'400–599 元',t:function(a){return a>=400&&a<600;}},
-    {lb:'600–999 元',t:function(a){return a>=600&&a<1000;}},
-    {lb:'1000–1999 元',t:function(a){return a>=1000&&a<2000;}},
-    {lb:'2000 元以上',t:function(a){return a>=2000;}}
-  ];
-  var counts=buckets.map(function(b){return arr.filter(function(d){return b.t(d.a);}).length;});
-  var max=Math.max.apply(null,counts.concat([1]));
-  document.getElementById('bars').innerHTML=buckets.map(function(b,i){
-    return '<div class="bar-row"><span class="lb">'+b.lb+'</span>'
-      +'<span class="bar-track"><i style="width:'+Math.round(counts[i]/max*100)+'%"></i></span>'
-      +'<span class="vl">'+counts[i]+' 笔</span></div>';
-  }).join('');
+  var buckets=[{lb:'200–399 元',lo:200,hi:400},{lb:'400–599 元',lo:400,hi:600},{lb:'600–999 元',lo:600,hi:1000},{lb:'1000–1999 元',lo:1000,hi:2000},{lb:'2000 元以上',lo:2000,hi:Infinity}],counts=buckets.map(function(b){return arr.filter(function(t){return t.amount>=b.lo&&t.amount<b.hi}).length}),max=Math.max.apply(null,counts.concat([1]));
+  document.getElementById('bars').innerHTML=buckets.map(function(b,i){return'<div class="bar-row"><span class="lb">'+b.lb+'</span><span class="bar-track"><i style="width:'+Math.round(counts[i]/max*100)+'%"></i></span><span class="vl">'+counts[i]+' 笔</span></div>'}).join('');
 }
-function renderNotes(){
-  var out=[];
-  var withNote=records.filter(function(d){return d.note;});
-  if(withNote.length) out.push('<b>备注：</b>'+withNote.map(function(d){return esc(d.n)+'（'+esc(d.note)+'）';}).join('；'));
-  var done=records.filter(function(d){return d.rs==='done';});
-  if(done.length) out.push('<b>已还礼：</b>'+done.map(function(d){return esc(d.n)+' 还 '+fmt(d.ra||0)+' 元';}).join('；'));
-  var pend=records.filter(function(d){return d.rs==='pending';});
-  if(pend.length) out.push('<b>待还礼：</b>'+pend.map(function(d){return esc(d.n);}).join('、'));
-  if(!out.length) out.push('暂无备注或还礼记录。');
-  document.getElementById('notes').innerHTML=out.join('<br>');
+function renderNotes(pending){
+  var out=[];if(pending.length)out.push('<b>待还提醒：</b>'+pending.map(function(t){return esc(personById(t.p).n)+' '+fmt(t.amount)+' 元（'+esc(t.occasion||'未填事由')+'）'}).join('；'));
+  var noted=state.people.filter(function(p){return p.note});if(noted.length)out.push('<b>账户备注：</b>'+noted.map(function(p){return esc(p.n)+'：'+esc(p.note)}).join('；'));
+  out.push('初始名单共 20 位，收礼 26,556 元；宴林英已还 888 元，净差额 −300 元。');document.getElementById('notes').innerHTML=out.join('<br>');
 }
+function toast(msg){var t=document.getElementById('toast');t.textContent=msg;t.style.display='block';clearTimeout(t._tm);t._tm=setTimeout(function(){t.style.display='none'},2400)}
 
-window.openForm=function(id){
-  editingId=id;
-  var d=id?records.filter(function(x){return x._id===id;})[0]:null;
-  document.getElementById('formTitle').textContent=d?'编辑记录':'新增记录';
-  document.getElementById('f_n').value=d?d.n:'';
-  document.getElementById('f_a').value=d?d.a:'';
-  document.getElementById('f_tag').value=d?(d.tag||''):'';
-  document.getElementById('f_py').value=d?d.py:'';
-  document.getElementById('f_ab').value=d?d.ab:'';
-  document.getElementById('f_rs').value=d?d.rs:'none';
-  document.getElementById('f_ra').value=d&&d.ra!=null?d.ra:'';
-  document.getElementById('f_note').value=d?(d.note||''):'';
-  document.getElementById('f_err').textContent='';
-  document.getElementById('mask').classList.add('on');
-  setTimeout(function(){document.getElementById('f_n').focus();},50);
+window.toggleAccount=function(id){openAccounts[id]=!openAccounts[id];render()};
+window.openTx=function(id,pid){
+  var t=id?state.transactions.find(function(x){return x.id===id}):null,p=t?personById(t.p):pid?personById(pid):null;editingTx=id;
+  document.getElementById('txTitle').textContent=t?'编辑往来':'记一笔';document.getElementById('f_name').value=p?p.n:'';document.getElementById('f_kind').value=t?t.kind:'receive';document.getElementById('f_amount').value=t?t.amount:'';document.getElementById('f_occasion').value=t?t.occasion:'';document.getElementById('f_date').value=t?t.date:'';document.getElementById('f_status').value=t?t.status:'done';document.getElementById('f_note').value=t?t.note:'';document.getElementById('txErr').textContent='';toggleStatus();document.getElementById('txMask').classList.add('on');setTimeout(function(){document.getElementById('f_name').focus()},50);
 };
-window.closeForm=function(){document.getElementById('mask').classList.remove('on');editingId=null;};
-window.editRec=function(id){openForm(id);};
-window.delRec=function(id){
-  var d=records.filter(function(x){return x._id===id;})[0];
-  if(!d) return;
-  if(!confirm('确定删除「'+d.n+' '+d.a+' 元」这条记录？')) return;
-  records=records.filter(function(x){return x._id!==id;});
-  persist(); render(); toast('已删除');
+window.closeTx=function(){document.getElementById('txMask').classList.remove('on');editingTx=null};
+function toggleStatus(){document.getElementById('statusRow').style.display=document.getElementById('f_kind').value==='return'?'block':'none'}
+document.getElementById('f_kind').addEventListener('change',toggleStatus);
+window.saveTx=function(){
+  if(busy)return;var name=document.getElementById('f_name').value.trim(),amountRaw=document.getElementById('f_amount').value,amount=Number(amountRaw),err=document.getElementById('txErr');
+  if(!name){err.textContent='请填写姓名或联名账户';return}if(amountRaw===''||!isFinite(amount)||amount<=0){err.textContent='请填写大于 0 的正确金额';return}
+  var p=state.people.find(function(x){return x.n===name});if(!p){p={id:newId('p'),n:name,py:'',ab:'',tag:'',note:'',order:++orderCounter};state.people.push(p)}
+  var kind=document.getElementById('f_kind').value,payload={p:p.id,kind:kind,amount:amount,occasion:document.getElementById('f_occasion').value.trim(),date:document.getElementById('f_date').value,status:kind==='return'?document.getElementById('f_status').value:'done',note:document.getElementById('f_note').value.trim()};
+  if(editingTx){var i=state.transactions.findIndex(function(x){return x.id===editingTx});if(i<0){err.textContent='这条记录已不存在，请关闭后重试';return}state.transactions[i]=Object.assign({},state.transactions[i],payload)}else state.transactions.push(Object.assign({id:newId('t'),seq:nextSeq()},payload));
+  if(!persist())return;openAccounts[p.id]=true;closeTx();render();toast('已保存到本机');
 };
-window.saveForm=function(){
-  var n=document.getElementById('f_n').value.trim();
-  var aRaw=document.getElementById('f_a').value;
-  var a=Number(aRaw), err=document.getElementById('f_err');
-  if(!n){err.textContent='请填写姓名';return;}
-  if(aRaw===''||isNaN(a)||a<0){err.textContent='请填写正确的金额（数字）';return;}
-  var rs=document.getElementById('f_rs').value;
-  var raRaw=document.getElementById('f_ra').value;
-  var ra=raRaw===''?null:Number(raRaw);
-  if(raRaw!==''&&(isNaN(ra)||ra<0)){err.textContent='还礼金额需为数字';return;}
-  if(rs==='done'&&ra==null){err.textContent='已还礼请填写还了多少';return;}
-  var payload={n:n,a:a,py:document.getElementById('f_py').value.trim(),
-    ab:document.getElementById('f_ab').value.trim(),tag:document.getElementById('f_tag').value.trim(),
-    note:document.getElementById('f_note').value.trim(),rs:rs,ra:ra};
-  if(editingId){
-    records=records.map(function(x){return x._id===editingId?Object.assign({},x,payload):x;});
-  }else{
-    var rec=Object.assign({},payload); rec._id=++uid; records.push(rec);
-  }
-  persist(); closeForm(); render(); toast('已保存');
-};
+window.deleteTx=function(id){var t=state.transactions.find(function(x){return x.id===id});if(!t)return;var p=personById(t.p);if(!confirm('确定删除「'+p.n+'」这笔 '+fmt(t.amount)+' 元的'+(t.kind==='receive'?'收礼':'还礼')+'记录？'))return;state.transactions=state.transactions.filter(function(x){return x.id!==id});persist();render();toast('已删除')};
+window.openPerson=function(id){var p=personById(id);if(!p)return;editingPerson=id;document.getElementById('p_name').value=p.n;document.getElementById('p_py').value=p.py;document.getElementById('p_ab').value=p.ab;document.getElementById('p_tag').value=p.tag;document.getElementById('p_note').value=p.note;document.getElementById('personErr').textContent='';document.getElementById('personMask').classList.add('on')};
+window.closePerson=function(){document.getElementById('personMask').classList.remove('on');editingPerson=null};
+window.savePerson=function(){var p=personById(editingPerson),name=document.getElementById('p_name').value.trim(),err=document.getElementById('personErr');if(!p)return;if(!name){err.textContent='请填写姓名';return}if(state.people.some(function(x){return x.id!==p.id&&x.n===name})){err.textContent='已有同名账户。为避免把两个人误合并，本次未保存。';return}p.n=name;p.py=document.getElementById('p_py').value.trim();p.ab=document.getElementById('p_ab').value.trim();p.tag=document.getElementById('p_tag').value.trim();p.note=document.getElementById('p_note').value.trim();persist();closePerson();render();toast('账户已更新')};
+window.deletePerson=function(id){var p=personById(id);if(!p)return;var s=summary(id);if(!confirm('将删除「'+p.n+'」整个账户及名下 '+s.count+' 条往来（共收 '+fmt(s.received)+' 元、共还 '+fmt(s.returned)+' 元）。此操作不可撤销，建议先备份。确定继续？'))return;state.people=state.people.filter(function(x){return x.id!==id});state.transactions=state.transactions.filter(function(t){return t.p!==id});delete openAccounts[id];persist();render();toast('账户及其往来已删除')};
 
-function download(blob,name){
-  var a=document.createElement('a'); a.href=URL.createObjectURL(blob); a.download=name; a.click();
-  setTimeout(function(){URL.revokeObjectURL(a.href);},1000);
-}
-window.exportCSV=function(){
-  var rows=[['姓名','礼金(元)','标签','还礼状态','已还金额(元)','备注']];
-  currentList().forEach(function(d){rows.push([d.n,d.a,d.tag||'',RS_TEXT[d.rs],d.ra==null?'':d.ra,d.note||'']);});
-  var csv='\ufeff'+rows.map(function(r){return r.map(function(c){return '"'+String(c).replace(/"/g,'""')+'"';}).join(',');}).join('\r\n');
-  download(new Blob([csv],{type:'text/csv;charset=utf-8;'}),'礼金簿.csv');
-};
-window.exportJSON=function(){
-  download(new Blob([JSON.stringify(records.map(strip),null,2)],{type:'application/json'}),'礼金簿数据.json');
-};
-window.exportHTML=function(){
-  var clone=document.documentElement.cloneNode(true);
-  clone.querySelector('#gift-data').textContent='\n'+JSON.stringify(records.map(strip),null,2)+'\n';
-  clone.querySelector('#gift-meta').textContent=JSON.stringify({v:2,id:'wedding-'+Date.now()});
-  clone.querySelector('#mask').classList.remove('on');
-  download(new Blob(['<!DOCTYPE html>\n'+clone.outerHTML],{type:'text/html;charset=utf-8;'}),'礼金簿.html');
-  toast('已导出，新文件自带最新数据');
-};
-document.getElementById('importFile').addEventListener('change',function(e){
-  var f=e.target.files[0]; if(!f) return;
-  var fr=new FileReader();
-  fr.onload=function(){
-    try{
-      var arr=JSON.parse(fr.result);
-      if(!Array.isArray(arr)||!arr.length) throw new Error('empty');
-      arr.forEach(function(d){if(!d.n) throw new Error('noname');});
-      records=withIds(arr); persist(); render(); toast('已导入 '+records.length+' 笔');
-    }catch(err){ alert('导入失败：请使用本页导出的 JSON 备份文件'); }
-    e.target.value='';
-  };
-  fr.readAsText(f);
-});
-window.resetData=function(){
-  if(!confirm('恢复为初始名单？你在本机做的增删改会被清除。')) return;
-  try{localStorage.removeItem(LS_KEY);}catch(e){}
-  records=withIds(BASE); render(); toast('已恢复初始数据');
-};
-function toast(msg){
-  var t=document.getElementById('toast'); t.textContent=msg; t.style.display='block';
-  clearTimeout(t._tm); t._tm=setTimeout(function(){t.style.display='none';},2200);
-}
+function download(blob,name){var a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=name;document.body.appendChild(a);a.click();a.remove();setTimeout(function(){URL.revokeObjectURL(a.href)},1000)}
+window.exportJSON=function(){download(new Blob([JSON.stringify(state,null,2)],{type:'application/json;charset=utf-8'}),'礼金簿-完整备份.json');toast('备份文件已生成')};
+window.exportCSV=function(){var rows=[['姓名','方向','金额(元)','事由','日期','状态','备注']];visibleTx().forEach(function(t){var p=personById(t.p);rows.push([p.n,t.kind==='receive'?'收礼':'还礼',t.amount,t.occasion,t.date,t.status==='pending'?'待还':'已完成',t.note])});var csv='\ufeff'+rows.map(function(r){return r.map(function(c){return'"'+String(c==null?'':c).replace(/"/g,'""')+'"'}).join(',')}).join('\r\n');download(new Blob([csv],{type:'text/csv;charset=utf-8'}),'礼金簿-逐笔往来.csv')};
+window.exportHTML=function(){var copy=document.documentElement.cloneNode(true),json=JSON.stringify(state,null,2).replace(/</g,'\\u003c');copy.querySelector('#gift-data').textContent='\n'+json+'\n';copy.querySelector('#txMask').classList.remove('on');copy.querySelector('#personMask').classList.remove('on');download(new Blob(['<!DOCTYPE html>\n'+copy.outerHTML],{type:'text/html;charset=utf-8'}),'礼金簿-完整网页.html');toast('已导出含当前数据的网页')};
+document.getElementById('importFile').addEventListener('change',function(e){var f=e.target.files[0];if(!f)return;var fr=new FileReader();fr.onload=function(){try{var raw=JSON.parse(fr.result),next=Array.isArray(raw)?migrateLegacy(raw):cleanState(raw);if(!confirm('导入将替换当前本机的 '+state.people.length+' 个账户和 '+state.transactions.length+' 条往来。建议先备份，确定继续？'))return;state=next;persist();openAccounts={};render();toast('已导入 '+state.people.length+' 个账户、'+state.transactions.length+' 条往来')}catch(err){alert('导入失败：'+err.message)}e.target.value=''};fr.readAsText(f)});
+window.resetData=function(){if(!confirm('恢复为最初的 20 位名单和 21 条往来？当前本机修改会被替换，建议先备份。'))return;state=cleanState(clone(BASE));openAccounts={};persist();render();toast('已恢复初始名单')};
 
-document.getElementById('q').addEventListener('input',function(){kw=norm(this.value);render();});
-document.getElementById('clearBtn').addEventListener('click',function(){
-  document.getElementById('q').value=''; kw=''; this.style.display='none'; render();
-});
-document.getElementById('seg').addEventListener('click',function(e){
-  var b=e.target.closest('button'); if(!b) return;
-  sortMode=b.getAttribute('data-sort');
-  Array.prototype.forEach.call(this.children,function(x){x.classList.toggle('on',x===b);});
-  render();
-});
-document.getElementById('fseg').addEventListener('click',function(e){
-  var b=e.target.closest('button'); if(!b) return;
-  filterMode=b.getAttribute('data-f');
-  Array.prototype.forEach.call(this.children,function(x){x.classList.toggle('on',x===b);});
-  render();
-});
-document.getElementById('mask').addEventListener('click',function(e){if(e.target===this) closeForm();});
-document.addEventListener('keydown',function(e){
-  if(e.key==='Escape') closeForm();
-  if(e.key==='/'&&document.activeElement.tagName!=='INPUT'){e.preventDefault();document.getElementById('q').focus();}
-});
-
-load(); render();
+document.getElementById('q').addEventListener('input',function(){kw=norm(this.value);render()});document.getElementById('clearBtn').addEventListener('click',function(){document.getElementById('q').value='';kw='';render()});
+document.getElementById('viewSeg').addEventListener('click',function(e){var b=e.target.closest('button');if(!b)return;view=b.dataset.view;Array.prototype.forEach.call(this.children,function(x){x.classList.toggle('on',x===b)});render()});
+document.getElementById('sortSeg').addEventListener('click',function(e){var b=e.target.closest('button');if(!b)return;sortMode=b.dataset.sort;Array.prototype.forEach.call(this.children,function(x){x.classList.toggle('on',x===b)});render()});
+document.getElementById('filterSeg').addEventListener('click',function(e){var b=e.target.closest('button');if(!b)return;filterMode=b.dataset.f;Array.prototype.forEach.call(this.children,function(x){x.classList.toggle('on',x===b)});render()});
+document.getElementById('txMask').addEventListener('click',function(e){if(e.target===this)closeTx()});document.getElementById('personMask').addEventListener('click',function(e){if(e.target===this)closePerson()});
+document.addEventListener('keydown',function(e){if(e.key==='Escape'){closeTx();closePerson()}if(e.key==='/'&&!/INPUT|TEXTAREA|SELECT/.test(document.activeElement.tagName)){e.preventDefault();document.getElementById('q').focus()}});
+window.addEventListener('storage',function(e){if(e.key===LS_KEY&&e.newValue&&!editingTx&&!editingPerson){try{state=cleanState(JSON.parse(e.newValue));render();toast('已载入同一浏览器另一标签页的修改')}catch(err){}}});
+load();render();
 })();
 </script>
 </body>
