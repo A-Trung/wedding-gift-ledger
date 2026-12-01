@@ -1,0 +1,377 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="description" content="婚礼收礼金记录簿：可按姓名、拼音、金额检索，含合计与分布统计。">
+<title>礼金簿 · 婚礼收礼记录</title>
+<style>
+:root{
+  --paper:#f6f1e8;
+  --card:#fffdf8;
+  --ink:#2a2521;
+  --sub:#7d7267;
+  --line:#e7ddcf;
+  --red:#a8342f;
+  --red-soft:#f7ece7;
+  --gold:#a8813f;
+  --line-soft:#f0e8db;
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+body{
+  margin:0;background:var(--paper);color:var(--ink);
+  font-family:-apple-system,BlinkMacSystemFont,"PingFang SC","Hiragino Sans GB","Microsoft YaHei",sans-serif;
+  font-size:17px;line-height:1.7;-webkit-font-smoothing:antialiased;
+}
+.wrap{max-width:960px;margin:0 auto;padding:0 20px 70px}
+
+/* 顶部 */
+.hero{padding:44px 0 26px;border-bottom:1px solid var(--line);
+  display:flex;align-items:flex-start;justify-content:space-between;gap:16px}
+.hero-l .eyebrow{font-size:13px;letter-spacing:.3em;color:var(--gold);margin-bottom:10px}
+.hero-l h1{
+  margin:0;font-family:"Songti SC","Noto Serif CJK SC","Source Han Serif SC",serif;
+  font-size:44px;font-weight:700;letter-spacing:.06em;line-height:1.15;
+}
+.hero-l p{margin:10px 0 0;color:var(--sub);font-size:15px}
+.seal{
+  flex:0 0 auto;width:60px;height:60px;border:2px solid var(--red);border-radius:8px;
+  color:var(--red);display:flex;align-items:center;justify-content:center;
+  font-family:"Songti SC",serif;font-size:32px;font-weight:700;
+  transform:rotate(-6deg);margin-top:8px;background:rgba(168,52,47,.04);
+}
+
+/* 统计 */
+.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;margin:26px 0 8px}
+.stat{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:16px 16px 14px}
+.stat b{display:block;font-size:12px;color:var(--sub);letter-spacing:.12em;margin-bottom:6px;font-weight:500}
+.stat span{font-size:26px;font-weight:700;font-variant-numeric:tabular-nums;letter-spacing:-.5px}
+.stat span i{font-style:normal;font-size:14px;font-weight:500;color:var(--sub);margin-left:3px}
+.stat.hot span{color:var(--red)}
+
+/* 搜索区 */
+.tools{
+  position:sticky;top:0;z-index:40;background:rgba(246,241,232,.95);
+  backdrop-filter:blur(10px);padding:16px 0 12px;margin-top:8px;
+  border-bottom:1px solid var(--line);
+}
+.search{position:relative}
+.search input{
+  width:100%;font-size:17px;font-family:inherit;color:var(--ink);
+  padding:15px 46px 15px 18px;border-radius:12px;
+  border:1.5px solid var(--line);background:var(--card);outline:none;
+  transition:border-color .15s, box-shadow .15s;
+}
+.search input:focus{border-color:var(--red);box-shadow:0 0 0 3px rgba(168,52,47,.08)}
+.search input::placeholder{color:#b3a698}
+.search .clear{
+  position:absolute;right:8px;top:50%;transform:translateY(-50%);
+  border:none;background:transparent;color:var(--sub);font-size:22px;
+  width:34px;height:34px;cursor:pointer;border-radius:8px;line-height:1;display:none;
+}
+.search .clear:hover{background:var(--red-soft);color:var(--red)}
+.toolbar{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-top:12px;flex-wrap:wrap}
+.seg{display:flex;gap:6px;flex-wrap:wrap}
+.seg button{
+  font-family:inherit;font-size:14px;padding:8px 14px;border-radius:999px;cursor:pointer;
+  border:1px solid var(--line);background:transparent;color:var(--sub);transition:.15s;
+}
+.seg button:hover{border-color:var(--red);color:var(--red)}
+.seg button.on{background:var(--red);border-color:var(--red);color:#fff}
+.count{font-size:14px;color:var(--sub);font-variant-numeric:tabular-nums}
+.count b{color:var(--red)}
+
+/* 名单 */
+.list{margin-top:6px}
+.row{
+  display:flex;align-items:center;gap:16px;padding:18px 4px;
+  border-bottom:1px solid var(--line-soft);
+}
+.row .idx{flex:0 0 30px;font-size:13px;color:#c0b3a2;font-variant-numeric:tabular-nums;text-align:right}
+.row .who{flex:1;min-width:0}
+.row .who .nm{font-size:20px;font-weight:600;letter-spacing:.01em;word-break:break-all}
+.row .who .mt{font-size:13px;color:var(--sub);margin-top:2px}
+.row .amt{
+  flex:0 0 auto;font-size:24px;font-weight:700;color:var(--red);
+  font-variant-numeric:tabular-nums;letter-spacing:-.3px;white-space:nowrap;
+}
+.row .amt i{font-style:normal;font-size:13px;font-weight:500;color:var(--sub);margin-left:2px}
+.tagpill{
+  display:inline-block;font-size:12px;padding:2px 9px;border-radius:999px;
+  background:var(--red-soft);color:var(--red);margin-left:8px;vertical-align:2px;font-weight:500;
+}
+.tagpill.gold{background:#f6efdf;color:var(--gold)}
+mark{background:#f6e3b8;color:inherit;border-radius:3px;padding:0 2px}
+.empty{padding:60px 0;text-align:center;color:var(--sub);font-size:16px;display:none}
+
+/* 分布 */
+.panel{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:22px 22px 18px;margin-top:34px}
+.panel h2{margin:0 0 4px;font-size:19px;font-weight:700;font-family:"Songti SC",serif;letter-spacing:.04em}
+.panel .sub{font-size:13.5px;color:var(--sub);margin-bottom:16px}
+.bar-row{display:flex;align-items:center;gap:12px;margin-bottom:12px;font-size:14.5px}
+.bar-row .lb{flex:0 0 92px;color:var(--sub);font-variant-numeric:tabular-nums}
+.bar-track{flex:1;height:12px;background:var(--line-soft);border-radius:99px;overflow:hidden}
+.bar-track i{display:block;height:100%;border-radius:99px;background:linear-gradient(90deg,#c05a4a,#a8342f)}
+.bar-row .vl{flex:0 0 78px;text-align:right;font-variant-numeric:tabular-nums;color:var(--ink)}
+.notes{margin-top:18px;border-top:1px dashed var(--line);padding-top:14px;font-size:14.5px;color:var(--sub)}
+.notes b{color:var(--ink)}
+
+/* 按钮与页脚 */
+.btns{display:flex;gap:10px;margin-top:26px;flex-wrap:wrap}
+.btn{border:none;border-radius:12px;padding:13px 22px;font-size:15px;font-weight:600;cursor:pointer;font-family:inherit;transition:.16s}
+.btn-p{background:var(--red);color:#fff}
+.btn-p:hover{background:#8f2b27}
+.btn-g{background:var(--card);color:var(--ink);border:1px solid var(--line)}
+.btn-g:hover{border-color:var(--red);color:var(--red)}
+.foot{margin-top:34px;padding-top:18px;border-top:1px solid var(--line);
+  font-size:13.5px;color:var(--sub);line-height:1.9}
+.foot code{background:#efe7d9;padding:2px 6px;border-radius:5px;font-size:12.5px}
+
+@media(max-width:640px){
+  body{font-size:17px}
+  .wrap{padding:0 15px 60px}
+  .hero{padding:32px 0 22px}
+  .hero-l h1{font-size:34px}
+  .hero-l p{font-size:14px}
+  .seal{width:48px;height:48px;font-size:26px}
+  .stats{grid-template-columns:1fr 1fr;gap:10px}
+  .stat{padding:14px 14px 12px}
+  .stat span{font-size:23px}
+  .search input{font-size:17px;padding:14px 44px 14px 16px}
+  .seg button{font-size:13.5px;padding:8px 12px}
+  .row{gap:10px;padding:16px 2px}
+  .row .idx{flex:0 0 22px;font-size:12px}
+  .row .who .nm{font-size:19px}
+  .row .amt{font-size:22px}
+  .panel{padding:18px 16px 14px}
+  .bar-row .lb{flex:0 0 80px;font-size:13.5px}
+  .bar-row .vl{flex:0 0 66px;font-size:13.5px}
+  .btn{flex:1;text-align:center}
+}
+@media print{
+  body{background:#fff;font-size:12px}
+  .tools,.btns,.seal{display:none!important}
+  .panel,.stat{border:1px solid #ddd;box-shadow:none}
+  .row{page-break-inside:avoid}
+}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <div class="hero">
+    <div class="hero-l">
+      <div class="eyebrow">WEDDING GIFT LEDGER</div>
+      <h1>礼金簿</h1>
+      <p>婚礼收礼记录 · 可搜姓名、拼音、金额</p>
+    </div>
+    <div class="seal">囍</div>
+  </div>
+
+  <div class="stats">
+    <div class="stat hot"><b>礼金合计</b><span id="stTotal">—<i>元</i></span></div>
+    <div class="stat"><b>记录笔数</b><span id="stCount">—<i>笔</i></span></div>
+    <div class="stat"><b>送礼人数</b><span id="stPeople">—<i>位</i></span></div>
+    <div class="stat"><b>单笔最高</b><span id="stMax">—<i>元</i></span></div>
+  </div>
+
+  <div class="tools">
+    <div class="search">
+      <input id="q" type="search" autocomplete="off" placeholder="搜名字、拼音、金额，例如：王 / wang / 600 / 泸州">
+      <button class="clear" id="clearBtn" aria-label="清空">×</button>
+    </div>
+    <div class="toolbar">
+      <div class="seg" id="seg">
+        <button data-sort="orig" class="on">原始顺序</button>
+        <button data-sort="desc">金额从高到低</button>
+        <button data-sort="asc">金额从低到高</button>
+        <button data-sort="name">按姓名</button>
+      </div>
+      <div class="count" id="count"></div>
+    </div>
+  </div>
+
+  <div class="list" id="list"></div>
+  <div class="empty" id="empty">没有匹配的记录，换个关键词试试。</div>
+
+  <div class="panel">
+    <h2>金额分布</h2>
+    <div class="sub">按单笔礼金区间统计，实时跟随上方搜索结果</div>
+    <div id="bars"></div>
+    <div class="notes" id="notes"></div>
+  </div>
+
+  <div class="btns">
+    <button class="btn btn-p" onclick="exportCSV()">导出 CSV（Excel 可打开）</button>
+    <button class="btn btn-g" onclick="window.print()">打印 / 存成 PDF</button>
+  </div>
+
+  <div class="foot">
+    本页为单文件静态网页，无后台、无第三方统计，数据写在页面内的 <code>DATA</code> 数组里。<br>
+    以后要加人：用文本编辑器打开本文件，在 <code>DATA</code> 里照格式加一行 <code>{n:"姓名", a:金额, py:"pin yin", ab:"首字母"}</code> 即可，合计和统计会自动重算。
+  </div>
+</div>
+
+<script>
+/* ============ 数据区：加人只改这里 ============ */
+var DATA = [
+  {n:"代成浩", a:1000, py:"dai cheng hao", ab:"dch"},
+  {n:"凌晨曦", a:200,  py:"ling chen xi",  ab:"lcx"},
+  {n:"秦宝辉", a:2000, py:"qin bao hui",   ab:"qbh"},
+  {n:"钟亨业", a:2000, py:"zhong heng ye", ab:"zhy"},
+  {n:"陈柏汐", a:600,  py:"chen bai xi chen bo xi", ab:"cbx"},
+  {n:"李昕昊", a:600,  py:"li xin hao",    ab:"lxh"},
+  {n:"王英彬", a:8888, py:"wang ying bin", ab:"wyb"},
+  {n:"周赵阳", a:600,  py:"zhou zhao yang", ab:"zzy"},
+  {n:"薛煜恒", a:600,  py:"xue yu heng",   ab:"xyh"},
+  {n:"刘凯峰", a:600,  py:"liu kai feng",  ab:"lkf"},
+  {n:"张智超", a:600,  py:"zhang zhi chao", ab:"zzc"},
+  {n:"宋国鑫", a:400,  py:"song guo xin",  ab:"sgx"},
+  {n:"宴林英", a:588,  py:"yan lin ying",  ab:"yly", note:"还礼 888 元"},
+  {n:"张玉芳", a:2000, py:"zhang yu fang", ab:"zyf"},
+  {n:"张玉刚", a:2000, py:"zhang yu gang", ab:"zyg"},
+  {n:"锦云（杨晓磊、刘洪禹）", a:1000, py:"jin yun yang xiao lei liu hong yu", ab:"jy yxl lhy", tag:"联名"},
+  {n:"泸州-闵媛", a:240, py:"lu zhou min yuan min wen", ab:"lz my", tag:"泸州"},
+  {n:"泸州-刘馨淼", a:240, py:"lu zhou liu xin miao", ab:"lz lxm", tag:"泸州"},
+  {n:"钟子恒", a:400,  py:"zhong zi heng", ab:"zzh"},
+  {n:"薛亮",   a:2000, py:"xue liang",     ab:"xl"},
+  {n:"钟子恒", a:400,  py:"zhong zi heng", ab:"zzh"}
+];
+/* =========================================== */
+
+DATA.forEach(function(d,i){ d._i = i; d.py = d.py || ''; d.ab = d.ab || ''; });
+
+var q = document.getElementById('q');
+var sortMode = 'orig';
+var current = DATA.slice();
+
+function fmt(n){ return n.toLocaleString('zh-CN'); }
+
+function norm(s){ return (s||'').toString().trim().toLowerCase().replace(/\s+/g,' '); }
+
+function match(d, kw){
+  if(!kw) return true;
+  var hay = (d.n + ' ' + d.py + ' ' + d.ab + ' ' + d.a + ' ' + (d.note||'') + ' ' + (d.tag||'')).toLowerCase();
+  return kw.split(' ').every(function(k){ return hay.indexOf(k) !== -1; });
+}
+
+function esc(s){ return s.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;'); }
+
+function hi(text, kw){
+  var t = esc(text);
+  if(!kw) return t;
+  kw.split(' ').forEach(function(k){
+    if(!k) return;
+    var reg = new RegExp('(' + k.replace(/[.*+?^${}()|[\]\\]/g,'\\$&') + ')','gi');
+    t = t.replace(reg, '<mark>$1</mark>');
+  });
+  return t;
+}
+
+function sorted(arr){
+  var a = arr.slice();
+  if(sortMode === 'desc') a.sort(function(x,y){ return y.a - x.a || x._i - y._i; });
+  else if(sortMode === 'asc') a.sort(function(x,y){ return x.a - y.a || x._i - y._i; });
+  else if(sortMode === 'name') a.sort(function(x,y){ return x.n.localeCompare(y.n,'zh'); });
+  else a.sort(function(x,y){ return x._i - y._i; });
+  return a;
+}
+
+function render(){
+  var kw = norm(q.value);
+  current = sorted(DATA.filter(function(d){ return match(d, kw); }));
+
+  var sum = current.reduce(function(s,d){ return s + d.a; },0);
+  var people = {};
+  current.forEach(function(d){ people[d.n] = 1; });
+  var maxA = current.reduce(function(m,d){ return Math.max(m,d.a); },0);
+
+  document.getElementById('stTotal').innerHTML = fmt(sum) + '<i>元</i>';
+  document.getElementById('stCount').innerHTML = current.length + '<i>笔</i>';
+  document.getElementById('stPeople').innerHTML = Object.keys(people).length + '<i>位</i>';
+  document.getElementById('stMax').innerHTML = fmt(maxA) + '<i>元</i>';
+  document.getElementById('count').innerHTML = kw
+    ? '命中 <b>' + current.length + '</b> 笔 · 合计 <b>' + fmt(sum) + '</b> 元'
+    : '共 ' + DATA.length + ' 笔 · ' + fmt(sum) + ' 元';
+
+  var html = current.map(function(d,i){
+    return '<div class="row">'
+      + '<div class="idx">' + (i+1) + '</div>'
+      + '<div class="who"><div class="nm">' + hi(d.n, kw)
+      + (d.tag ? '<span class="tagpill' + (d.tag==='联名' ? ' gold' : '') + '">' + esc(d.tag) + '</span>' : '')
+      + '</div><div class="mt">' + esc(d.ab.split(' ')[0]) + ' · ' + esc(d.py.split(' ').slice(0,3).join(' ')) + '</div></div>'
+      + '<div class="amt">' + fmt(d.a) + '<i>元</i></div>'
+      + '</div>'
+      + (d.note ? '<div style="margin:-8px 0 0 56px;padding-bottom:10px;font-size:14px;color:var(--gold)">备注：' + esc(d.note) + '</div>' : '');
+  }).join('');
+  document.getElementById('list').innerHTML = html;
+  document.getElementById('empty').style.display = current.length ? 'none' : 'block';
+  document.getElementById('clearBtn').style.display = q.value ? 'block' : 'none';
+
+  renderBars(current);
+  renderNotes(current);
+}
+
+function renderBars(arr){
+  var buckets = [
+    {lb:'200–399 元', test:function(a){return a>=200 && a<400;}},
+    {lb:'400–599 元', test:function(a){return a>=400 && a<600;}},
+    {lb:'600–999 元', test:function(a){return a>=600 && a<1000;}},
+    {lb:'1000–1999 元', test:function(a){return a>=1000 && a<2000;}},
+    {lb:'2000 元以上', test:function(a){return a>=2000;}}
+  ];
+  var counts = buckets.map(function(b){ return arr.filter(function(d){return b.test(d.a);}).length; });
+  var max = Math.max.apply(null, counts.concat([1]));
+  document.getElementById('bars').innerHTML = buckets.map(function(b,i){
+    return '<div class="bar-row"><span class="lb">' + b.lb + '</span>'
+      + '<span class="bar-track"><i style="width:' + Math.round(counts[i]/max*100) + '%"></i></span>'
+      + '<span class="vl">' + counts[i] + ' 笔</span></div>';
+  }).join('');
+}
+
+function renderNotes(arr){
+  var withNote = arr.filter(function(d){ return d.note; });
+  var dup = {};
+  arr.forEach(function(d){ dup[d.n] = (dup[d.n]||0)+1; });
+  var dups = Object.keys(dup).filter(function(k){ return dup[k]>1; });
+  var out = [];
+  if(withNote.length){
+    out.push('<b>还礼记录：</b>' + withNote.map(function(d){ return esc(d.n) + '（收 ' + d.a + ' 元，' + esc(d.note) + '）'; }).join('；'));
+  }
+  if(dups.length){
+    out.push('<b>同名多笔：</b>' + dups.map(function(k){ return esc(k) + ' × ' + dup[k] + ' 笔'; }).join('；'));
+  }
+  if(!out.length) out.push('当前筛选下没有备注或同名多笔记录。');
+  document.getElementById('notes').innerHTML = out.join('<br>');
+}
+
+function exportCSV(){
+  var rows = [['姓名','金额(元)','标签','备注']];
+  current.forEach(function(d){ rows.push([d.n, d.a, d.tag||'', d.note||'']); });
+  var csv = '\ufeff' + rows.map(function(r){
+    return r.map(function(c){ return '"' + String(c).replace(/"/g,'""') + '"'; }).join(',');
+  }).join('\r\n');
+  var blob = new Blob([csv], {type:'text/csv;charset=utf-8;'});
+  var a = document.createElement('a');
+  a.href = URL.createObjectURL(blob);
+  a.download = '礼金簿.csv';
+  a.click();
+  setTimeout(function(){ URL.revokeObjectURL(a.href); }, 1000);
+}
+
+q.addEventListener('input', render);
+document.getElementById('clearBtn').addEventListener('click', function(){ q.value=''; q.focus(); render(); });
+document.getElementById('seg').addEventListener('click', function(e){
+  var b = e.target.closest('button'); if(!b) return;
+  sortMode = b.getAttribute('data-sort');
+  Array.prototype.forEach.call(this.children, function(x){ x.classList.toggle('on', x===b); });
+  render();
+});
+document.addEventListener('keydown', function(e){
+  if(e.key === '/' && document.activeElement !== q){ e.preventDefault(); q.focus(); }
+});
+
+render();
+</script>
+</body>
+</html>
